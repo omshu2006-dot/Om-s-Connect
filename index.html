@@ -1,0 +1,860 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SkillSwap – Peer Skill Exchange</title>
+<meta name="claude:search" content="SkillSwap is a peer skill exchange website where students teach skills to earn time credits and spend them to book sessions with other students. It has a skill marketplace, credit wallet, session booking, mentor desk, three demo members, dark mode and 3D card effects in a peach and lavender style.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playwrite+AU+SA+Guides&family=Sevillana&display=swap" rel="stylesheet">
+<style>
+/* ---------- Colours & basics ---------- */
+:root{--ink:#2d2440;--muted:#6b6283;--purple:#7253b8;--peach:#ff9f7f;--cream:#fff6ee;--lav:#ece4fb;--shadow:0 10px 30px rgba(90,60,140,.13)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{font-family:'Segoe UI',Arial,sans-serif;color:var(--ink);line-height:1.5;overflow-x:hidden;
+  background:linear-gradient(180deg,var(--cream) 0%,#f6effc 60%,#efe6fa 100%)}
+h1,h2,h3{font-family:'Playwrite AU SA Guides',cursive;font-weight:400;line-height:1.25}
+.accent{font-family:'Sevillana',cursive}
+.wrap{max-width:1150px;margin:auto;padding:0 20px}
+section{padding:70px 0}
+.sec-title{font-size:clamp(1.5rem,4vw,2.2rem);margin-bottom:6px}
+.sec-sub{color:var(--muted);margin-bottom:26px}
+button,input,select{font:inherit}
+.btn{border:0;border-radius:50px;padding:11px 24px;cursor:pointer;font-weight:600;color:#fff;
+  background:linear-gradient(135deg,var(--peach),var(--purple));transition:transform .2s,box-shadow .2s}
+.btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 20px rgba(114,83,184,.35)}
+.btn:disabled{background:#cfc8dc;cursor:not-allowed}
+.btn.ghost{background:#fff;color:var(--purple);border:1.5px solid var(--lav)}
+.btn.danger{background:#d9546a}
+.btn.small{padding:7px 16px;font-size:.9rem}
+:focus-visible{outline:3px solid var(--purple);outline-offset:2px}
+
+/* ---------- Navbar ---------- */
+nav{position:fixed;top:0;left:0;right:0;z-index:50;background:rgba(255,246,238,.82);backdrop-filter:blur(12px);box-shadow:0 2px 14px rgba(90,60,140,.08)}
+.nav-in{display:flex;align-items:center;gap:18px;height:68px}
+.logo{font-family:'Playwrite AU SA Guides',cursive;font-size:1.25rem;color:var(--purple);text-decoration:none;white-space:nowrap}
+.links{display:flex;gap:6px;margin-left:auto;align-items:center}
+.links a{color:var(--ink);text-decoration:none;padding:8px 12px;border-radius:30px;font-size:.95rem;transition:background .2s}
+.links a:hover{background:var(--lav)}
+.links select{padding:8px 14px;border-radius:30px;border:1.5px solid var(--lav);background:#fff;color:var(--ink)}
+#burger{display:none;margin-left:auto;background:none;border:0;font-size:1.7rem;cursor:pointer}
+
+/* ---------- Hero ---------- */
+.hero{min-height:100vh;display:flex;align-items:center;color:#fff;padding-top:90px;
+  background:linear-gradient(160deg,rgba(255,159,127,.72),rgba(114,83,184,.78)),
+  url('https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1800&q=70') center/cover,
+  linear-gradient(135deg,#ff9f7f,#7253b8)}
+.hero h1{font-size:clamp(2rem,6vw,4rem);max-width:800px;margin-bottom:16px}
+.hero .accent{font-size:clamp(1.4rem,3vw,2rem);display:block;margin-bottom:10px;color:#ffe9d9}
+.hero p{max-width:560px;font-size:1.1rem;margin-bottom:26px}
+.search{display:flex;max-width:600px;background:#fff;border-radius:50px;padding:6px;box-shadow:var(--shadow)}
+.search input{flex:1;min-width:0;border:0;outline:0;padding:0 18px;background:none;color:var(--ink)}
+.roll{display:inline-block;margin-top:22px;background:rgba(255,255,255,.22);padding:7px 18px;border-radius:30px;font-weight:600}
+.stats{display:flex;flex-wrap:wrap;gap:16px;margin-top:34px}
+.stat{background:rgba(255,255,255,.2);backdrop-filter:blur(8px);border-radius:20px;padding:14px 24px;min-width:140px}
+.stat b{display:block;font-size:1.8rem}
+
+/* ---------- Cards & grids ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px}
+.card{background:#fff;border-radius:22px;padding:20px;box-shadow:var(--shadow);transition:transform .25s}
+.card:hover{transform:translateY(-4px)}
+.tag{display:inline-block;background:var(--lav);color:var(--purple);border-radius:20px;padding:2px 12px;font-size:.8rem;margin:0 4px 6px 0}
+.tag.full{background:#fde2e6;color:#b3283f;font-weight:700}
+.card h3{font-size:1.05rem;margin:6px 0}
+.meta{display:flex;justify-content:space-between;color:var(--muted);font-size:.9rem;margin:8px 0 14px}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.toolbar input,.toolbar select,.form input,.form select{padding:10px 16px;border-radius:30px;border:1.5px solid var(--lav);background:#fff;color:var(--ink);min-width:0}
+.toolbar input{flex:1 1 200px}
+.count{color:var(--muted);margin-bottom:16px}
+.empty{text-align:center;color:var(--muted);padding:34px;background:#fff;border-radius:22px;box-shadow:var(--shadow)}
+
+/* ---------- Wallet ---------- */
+.big{font-size:2rem;font-weight:700;color:var(--purple)}
+.tbl{overflow-x:auto;background:#fff;border-radius:22px;box-shadow:var(--shadow);margin-top:20px}
+table{width:100%;border-collapse:collapse;min-width:520px}
+th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--lav);font-size:.92rem}
+th{background:var(--lav)}
+.pos{color:#1f8a5b;font-weight:700}.neg{color:#c23b55;font-weight:700}
+.status{border-radius:20px;padding:2px 12px;font-size:.8rem;font-weight:700}
+.Booked{background:#e3ecff;color:#2b55b8}.Completed{background:#dcf5e7;color:#1f7a50}.Cancelled{background:#fde2e6;color:#b3283f}
+.stars button{background:none;border:0;font-size:1.5rem;cursor:pointer;color:#e0a526}
+
+/* ---------- Mentor form ---------- */
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;background:#fff;padding:22px;border-radius:22px;box-shadow:var(--shadow);margin-bottom:24px}
+.form label{display:block;font-size:.85rem;color:var(--muted);margin-bottom:4px}
+.form input,.form select{width:100%}
+.form .full{grid-column:1/-1}
+.chip{display:inline-block;background:var(--lav);border-radius:20px;padding:4px 6px 4px 14px;margin:6px 6px 0 0;font-size:.85rem}
+.chip button{background:none;border:0;cursor:pointer;font-size:1rem;color:#b3283f}
+
+/* ---------- Modal & toast ---------- */
+.overlay{position:fixed;inset:0;background:rgba(45,36,64,.55);display:none;align-items:center;justify-content:center;z-index:100;padding:16px}
+.overlay.show{display:flex}
+.box{background:#fff;border-radius:24px;padding:26px;max-width:480px;width:100%;max-height:90vh;overflow:auto;animation:pop .25s}
+@keyframes pop{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:14px 0}
+.slot{border:1.5px solid var(--lav);background:#fff;border-radius:14px;padding:8px;cursor:pointer;font-size:.85rem}
+.slot.sel{background:var(--purple);color:#fff;border-color:var(--purple)}
+.slot:disabled{background:#f0edf5;color:#aaa;cursor:not-allowed;text-decoration:line-through}
+.row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}
+#toasts{position:fixed;right:16px;bottom:16px;z-index:200;display:flex;flex-direction:column;gap:10px;max-width:calc(100% - 32px)}
+.toast{background:#fff;border-left:6px solid #1f8a5b;padding:12px 18px;border-radius:14px;box-shadow:var(--shadow);animation:pop .3s}
+.toast.err{border-color:#d9546a}
+footer{text-align:center;padding:30px 20px;color:var(--muted)}
+
+/* ---------- 3D effects ---------- */
+/* perspective on the parent makes children look like they have depth */
+.grid,.stats{perspective:1000px}
+/* cards tilt using --rx / --ry (set by JavaScript from the mouse position) */
+.card,.stat{transform-style:preserve-3d;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .15s ease-out,box-shadow .25s}
+.card:hover{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateZ(14px);box-shadow:0 26px 42px rgba(90,60,140,.26)}
+/* text, tags and buttons float above the card surface */
+.card h3,.card .big{transform:translateZ(34px)}
+.card .tag{transform:translateZ(20px)}
+.card .btn{transform:translateZ(30px)}
+.card .btn:hover:not(:disabled){transform:translateZ(42px) translateY(-2px)}
+/* 3D "pressable" buttons: a solid edge underneath */
+.btn{box-shadow:0 5px 0 #57399a}
+.btn.ghost{box-shadow:0 5px 0 var(--lav)}
+.btn.danger{box-shadow:0 5px 0 #a73348}
+.btn:disabled{box-shadow:0 5px 0 #b3abc2}
+.btn:hover:not(:disabled){box-shadow:0 7px 0 #57399a,0 16px 24px rgba(114,83,184,.35)}
+.btn.ghost:hover:not(:disabled){box-shadow:0 7px 0 var(--lav),0 16px 24px rgba(114,83,184,.25)}
+.btn.danger:hover:not(:disabled){box-shadow:0 7px 0 #a73348,0 16px 24px rgba(217,84,106,.35)}
+.btn:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 #57399a}
+/* layered heading shadow gives the hero title thickness */
+.hero h1{text-shadow:0 2px 0 rgba(114,83,184,.55),0 5px 0 rgba(114,83,184,.35),0 12px 26px rgba(0,0,0,.25)}
+/* popup flips in from the top */
+@keyframes pop{from{transform:perspective(800px) rotateX(-18deg) scale(.92);opacity:0}to{transform:none;opacity:1}}
+/* hero 3D scene: a spinning cube and floating orbs */
+.hero .wrap{position:relative}
+.scene{position:absolute;right:20px;top:50%;margin-top:-170px;width:300px;height:340px;perspective:900px;pointer-events:none}
+.cube{position:absolute;left:50px;top:70px;width:200px;height:200px;transform-style:preserve-3d;animation:spin 16s linear infinite}
+.cf{position:absolute;width:200px;height:200px;display:flex;align-items:center;justify-content:center;font-family:'Playwrite AU SA Guides',cursive;font-size:1.5rem;color:#fff;
+  background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.65);border-radius:18px;backdrop-filter:blur(4px)}
+.front{transform:translateZ(100px)}.back{transform:rotateY(180deg) translateZ(100px)}
+.right{transform:rotateY(90deg) translateZ(100px)}.left{transform:rotateY(-90deg) translateZ(100px)}
+.top{transform:rotateX(90deg) translateZ(100px)}.bottom{transform:rotateX(-90deg) translateZ(100px)}
+@keyframes spin{from{transform:rotateX(-20deg) rotateY(0deg)}to{transform:rotateX(-20deg) rotateY(360deg)}}
+.orb{position:absolute;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff,#ffb59a 45%,#7253b8);box-shadow:0 20px 30px rgba(0,0,0,.25);animation:float 5s ease-in-out infinite}
+.o1{width:74px;height:74px;left:0;top:0}.o2{width:48px;height:48px;right:0;bottom:10px;animation-delay:-2s}
+@keyframes float{50%{transform:translateY(-18px)}}
+@media(max-width:1100px){.scene{display:none}}
+
+/* ---------- Insights panels ---------- */
+.mini{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--lav);font-size:.9rem}
+.mini a{color:var(--purple);font-weight:600}
+.mini small{color:var(--muted)}
+
+/* ---------- Dark mode: just re-colour the variables and white surfaces ---------- */
+body.dark{--ink:#f1ebfb;--muted:#b9b0d3;--lav:#3b3058;--cream:#1d1830;background:linear-gradient(180deg,#1a1529,#251d3d)}
+body.dark nav{background:rgba(29,24,48,.88)}
+body.dark .card,body.dark .tbl,body.dark .form,body.dark .box,body.dark .empty,body.dark .toast{background:#2a2142}
+body.dark input,body.dark select,body.dark .slot,body.dark .btn.ghost,body.dark .search{background:#2a2142;color:var(--ink)}
+body.dark .search input{background:none}
+body.dark .slot.sel{background:var(--purple);color:#fff}
+body.dark .slot:disabled{background:#211a35;color:#7d7497}
+body.dark .tag,body.dark .big,body.dark .logo,body.dark .mini a,body.dark .btn.ghost{color:#d4c3ff}
+body.dark #wallet,body.dark #mentor{background:rgba(255,255,255,.04)!important}
+
+/* ---------- Unavailable slots (clickable so the error message can be shown) ---------- */
+.slot.off{background:#f0edf5;color:#8a8399;text-decoration:line-through}
+.slot.off.sel{background:#d9546a;color:#fff;text-decoration:none}
+body.dark .slot.off{background:#211a35;color:#7d7497}
+body.dark .slot.off.sel{background:#d9546a;color:#fff}
+
+/* ---------- Extra content sections ---------- */
+.tile{cursor:pointer;text-align:center}
+.num{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--peach),var(--purple));color:#fff;font-weight:700;margin-bottom:8px}
+.path button{display:block;width:100%;text-align:left;background:var(--lav);color:var(--ink);border:0;border-radius:14px;padding:10px 14px;margin-top:8px;cursor:pointer;transition:background .2s}
+.path button:hover{background:var(--purple);color:#fff}
+.quote{font-family:'Sevillana',cursive;font-size:1.25rem;margin-bottom:10px}
+details.card{margin-bottom:12px;cursor:pointer}
+details summary{font-weight:600}
+details p{margin-top:8px;color:var(--muted)}
+
+/* ---------- Responsive ---------- */
+@media(max-width:980px){
+  #burger{display:block}
+  .links{display:none;position:absolute;top:68px;left:0;right:0;flex-direction:column;align-items:stretch;background:var(--cream);padding:14px 20px;box-shadow:0 12px 20px rgba(90,60,140,.12)}
+  .links.open{display:flex}
+}
+@media(max-width:520px){.search{flex-direction:column;border-radius:26px;gap:6px}.search input{padding:10px 14px}.stat{flex:1 1 100%}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+/* keep content clear of phone notches when hosted */
+nav{padding-top:env(safe-area-inset-top,0px)}
+.hero{padding-top:calc(90px + env(safe-area-inset-top,0px))}
+</style>
+</head>
+<body>
+
+<!-- ================= NAVBAR ================= -->
+<nav><div class="wrap nav-in">
+  <a class="logo" href="#home">✦ SkillSwap</a>
+  <button id="burger" aria-label="Open menu" onclick="document.getElementById('links').classList.toggle('open')">☰</button>
+  <div class="links" id="links" onclick="this.classList.remove('open')">
+    <a href="#market">Marketplace</a><a href="#insights">Insights</a><a href="#wallet">Wallet</a><a href="#sessions">My Sessions</a><a href="#mentor">Mentor Desk</a>
+    <button class="btn ghost small" onclick="toggleDark()" aria-label="Toggle dark mode">🌙</button>
+    <select id="memberSel" aria-label="Switch demo member" onchange="switchMember(this.value)" onclick="event.stopPropagation()"></select>
+  </div>
+</div></nav>
+
+<!-- ================= LANDING / HERO ================= -->
+<header class="hero" id="home"><div class="wrap">
+  <!-- 3D scene: a rotating cube made of 6 faces + 2 floating orbs (decoration only) -->
+  <div class="scene" aria-hidden="true">
+    <div class="orb o1" data-depth="30"></div><div class="orb o2" data-depth="-24"></div>
+    <div class="cube">
+      <div class="cf front">Teach</div><div class="cf back">Learn</div><div class="cf right">Swap</div>
+      <div class="cf left">Grow</div><div class="cf top">★</div><div class="cf bottom">✦</div>
+    </div>
+  </div>
+  <span class="accent">Learn. Teach. Swap.</span>
+  <h1>Share Your Skills. Discover New Possibilities.</h1>
+  <p>SkillSwap is a peer-to-peer learning community. Teach what you know to earn time credits, then spend them to learn something new from a classmate.</p>
+  <form class="search" onsubmit="heroSearch(event)">
+    <input id="heroQ" placeholder="Search a skill or mentor, e.g. Python" aria-label="Search skills">
+    <button class="btn" type="submit">Explore Skills</button>
+  </form>
+  <!-- EDIT YOUR ROLL NUMBER HERE (replace the text ADD YOUR ROLL NUMBER) -->
+  <span class="roll">Roll No: <span id="roll">ADD YOUR ROLL NUMBER</span></span>
+  <div class="stats">
+    <div class="stat"><b id="stSkills">0</b>Skills available</div>
+    <div class="stat"><b id="stSessions">0</b>Learning sessions</div>
+    <div class="stat"><b id="stMembers">0</b>Community members</div>
+  </div>
+</div></header>
+
+<!-- ================= EXTRA: HOW IT WORKS ================= -->
+<section id="how"><div class="wrap">
+  <h2 class="sec-title">How SkillSwap Works</h2>
+  <p class="sec-sub">Time is the currency. One hour of teaching today becomes one hour of learning tomorrow.</p>
+  <div class="grid">
+    <div class="card"><span class="num">1</span><h3>Join with 10 credits</h3><p class="sec-sub">Every member starts with 10 free credits. No sign-up needed.</p></div>
+    <div class="card"><span class="num">2</span><h3>Book a session</h3><p class="sec-sub">Pick a skill, choose a free time slot in the next 7 days and confirm.</p></div>
+    <div class="card"><span class="num">3</span><h3>Learn and rate</h3><p class="sec-sub">Attend the session, then give 1 to 5 stars to help others choose.</p></div>
+    <div class="card"><span class="num">4</span><h3>Teach to earn</h3><p class="sec-sub">Publish your own skill. You earn credits when a session is completed.</p></div>
+  </div>
+</div></section>
+
+<!-- ================= EXTRA: CATEGORIES ================= -->
+<section id="categories" style="padding-top:10px"><div class="wrap">
+  <h2 class="sec-title">Explore by Category</h2>
+  <p class="sec-sub">Tap a category to jump straight to its skills.</p>
+  <div class="grid" id="catTiles"></div>
+</div></section>
+
+<!-- ================= A. MARKETPLACE ================= -->
+<section id="market"><div class="wrap">
+  <h2 class="sec-title">Skill Marketplace</h2>
+  <p class="sec-sub">Find a mentor, pick a time and book with credits.</p>
+  <div class="toolbar">
+    <input id="q" placeholder="Search by skill or mentor" oninput="renderMarket()" aria-label="Search">
+    <select id="fCat" onchange="renderMarket()" aria-label="Category"></select>
+    <select id="fLvl" onchange="renderMarket()" aria-label="Level">
+      <option value="">All levels</option><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select>
+    <select id="sort" onchange="renderMarket()" aria-label="Sort">
+      <option value="">Sort: default</option><option value="costA">Credits: low to high</option><option value="costD">Credits: high to low</option><option value="rate">Rating: best first</option></select>
+  </div>
+  <p class="count" id="count"></p>
+  <div class="grid" id="offers"></div>
+</div></section>
+
+<!-- ================= EXTRA: LEARNING PATHS ================= -->
+<section id="paths" style="padding-top:10px"><div class="wrap">
+  <h2 class="sec-title">Learning Paths</h2>
+  <p class="sec-sub">Follow the steps in order. Tap a step to find that skill in the marketplace.</p>
+  <div class="grid path">
+    <div class="card"><h3>Creative path</h3><p class="sec-sub">From first photo to finished artwork.</p>
+      <button onclick="searchFor('Photography Basics')">1. Photography Basics</button>
+      <button onclick="searchFor('Watercolor Basics')">2. Watercolor Basics</button>
+      <button onclick="searchFor('Digital Illustration')">3. Digital Illustration</button></div>
+    <div class="card"><h3>Coder path</h3><p class="sec-sub">From your first program to strong fundamentals.</p>
+      <button onclick="searchFor('Intro to Python')">1. Intro to Python</button>
+      <button onclick="searchFor('Web Design with CSS')">2. Web Design with CSS</button>
+      <button onclick="searchFor('Data Structures Help')">3. Data Structures Help</button></div>
+    <div class="card"><h3>Career path</h3><p class="sec-sub">Get confident and job ready.</p>
+      <button onclick="searchFor('Spoken English Practice')">1. Spoken English Practice</button>
+      <button onclick="searchFor('Public Speaking')">2. Public Speaking</button>
+      <button onclick="searchFor('Resume & Interview Prep')">3. Resume &amp; Interview Prep</button></div>
+  </div>
+</div></section>
+
+<!-- ================= SOCIETY: PROBLEMS WE SOLVE ================= -->
+<section id="problems" style="padding-top:10px"><div class="wrap">
+  <h2 class="sec-title">Problems We Help Solve</h2>
+  <p class="sec-sub">SkillSwap turns everyday student talent into small solutions for real social problems.</p>
+  <div class="grid">
+    <div class="card"><h3>Costly coaching</h3><p class="sec-sub" style="margin-bottom:0"><b>Problem:</b> Many students cannot afford paid classes.<br><b>Our approach:</b> Learn from peers with time credits instead of money.</p></div>
+    <div class="card"><h3>Unused talent</h3><p class="sec-sub" style="margin-bottom:0"><b>Problem:</b> People hold useful skills that nobody asks for.<br><b>Our approach:</b> Every member can publish an offer and earn credits.</p></div>
+    <div class="card"><h3>Loneliness on campus</h3><p class="sec-sub" style="margin-bottom:0"><b>Problem:</b> Newcomers often struggle to meet people.<br><b>Our approach:</b> Short friendly sessions create study buddies.</p></div>
+    <div class="card"><h3>The job skill gap</h3><p class="sec-sub" style="margin-bottom:0"><b>Problem:</b> Degrees alone rarely show practical skills.<br><b>Our approach:</b> Learning paths and mentor ratings build proof of skills.</p></div>
+  </div>
+</div></section>
+
+<!-- ================= EXTRA: SMART INSIGHTS ================= -->
+<section id="insights"><div class="wrap">
+  <h2 class="sec-title">Smart Insights</h2>
+  <p class="sec-sub">Your next steps, upcoming sessions, personal recommendations, top mentors and what the community wants to learn.</p>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">
+    <div class="card"><h3>Your action centre</h3><div id="actions"></div></div>
+    <div class="card"><h3>Upcoming sessions</h3><div id="upcoming"></div></div>
+    <div class="card"><h3>Recommended for you</h3><div id="recs"></div></div>
+    <div class="card"><h3>Top mentors</h3><div id="board"></div></div>
+    <div class="card"><h3>Skill requests</h3>
+      <form class="search" style="box-shadow:none;border:1.5px solid var(--lav);margin:8px 0" onsubmit="addRequest(event)">
+        <input id="reqIn" maxlength="40" placeholder="Skill you want to learn" aria-label="Request a skill">
+        <button class="btn small" type="submit">Request</button></form>
+      <div id="reqList"></div></div>
+  </div></div>
+</section>
+
+<!-- ================= EXTRA: COMMUNITY IMPACT ================= -->
+<section id="impactSec" style="padding:30px 0"><div class="wrap">
+  <h2 class="sec-title">Community Impact</h2>
+  <p class="sec-sub">Live numbers from everything happening on SkillSwap.</p>
+  <div class="grid" id="impact"></div>
+</div></section>
+
+<!-- ================= B. WALLET ================= -->
+<section id="wallet" style="background:rgba(255,255,255,.45)"><div class="wrap">
+  <h2 class="sec-title">Credit Wallet</h2>
+  <p class="sec-sub">Balance = 10 starting credits + every ledger entry.</p>
+  <div class="grid" id="walletStats"></div>
+  <div class="row" style="justify-content:flex-start"><button class="btn ghost small" onclick="exportCSV()">⬇ Export ledger (CSV)</button></div>
+  <div class="tbl"><table><thead><tr><th>Date &amp; time</th><th>Type</th><th>Credits</th><th>Booking ID</th></tr></thead><tbody id="ledger"></tbody></table></div>
+  <div id="ledgerEmpty"></div>
+</div></section>
+
+<!-- ================= D. MY SESSIONS ================= -->
+<section id="sessions"><div class="wrap">
+  <h2 class="sec-title">My Sessions</h2>
+  <p class="sec-sub">Sessions you booked as a learner. Cancel 2+ hours ahead for a full refund; later gives 50% (rounded down).</p>
+  <div class="grid" id="mySessions"></div>
+</div></section>
+
+<!-- ================= E. MENTOR DESK ================= -->
+<section id="mentor" style="background:rgba(255,255,255,.45)"><div class="wrap">
+  <h2 class="sec-title">Mentor Desk</h2>
+  <p class="sec-sub">Create an offer, then mark sessions Completed after they start to receive the credits.</p>
+  <form class="form" id="offerForm" onsubmit="createOffer(event)" novalidate>
+    <div><label for="oTitle">Skill title</label><input id="oTitle" maxlength="40" placeholder="e.g. Basic Chess"></div>
+    <div><label for="oCat">Category</label><select id="oCat"></select></div>
+    <div><label for="oLvl">Level</label><select id="oLvl"><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select></div>
+    <div><label for="oDur">Duration</label><select id="oDur"><option value="30">30 minutes</option><option value="60">60 minutes</option></select></div>
+    <div><label for="oCost">Credit cost (1–5)</label><input id="oCost" type="number" min="1" max="5" value="2"></div>
+    <div><label for="oSlot">Add a time slot</label><input id="oSlot" type="datetime-local"></div>
+    <div class="full"><button type="button" class="btn ghost small" onclick="addTempSlot()">+ Add slot</button>
+      <div id="chips"></div></div>
+    <div class="full"><button class="btn" type="submit">Publish offer</button></div>
+  </form>
+  <h3 style="font-size:1.1rem;margin-bottom:12px">My offers</h3>
+  <div class="grid" id="myOffers" style="margin-bottom:28px"></div>
+  <h3 style="font-size:1.1rem">Bookings on my offers</h3>
+  <div class="tbl"><table><thead><tr><th>Start</th><th>Booking</th><th>Skill</th><th>Learner</th><th>Credits</th><th>Status</th><th>Action</th></tr></thead><tbody id="mentorBk"></tbody></table></div>
+  <div id="mentorEmpty"></div>
+</div></section>
+
+<!-- ================= SOCIETY: COMMUNITY MISSIONS ================= -->
+<section id="missions-sec"><div class="wrap">
+  <h2 class="sec-title">Community Missions</h2>
+  <p class="sec-sub">Pledge your time to a cause. Missions are voluntary and do not change your credits.</p>
+  <div class="grid" id="missions"></div>
+</div></section>
+
+<!-- ================= SOCIETY: MONEY SAVED CALCULATOR ================= -->
+<section id="value" style="padding:30px 0"><div class="wrap">
+  <h2 class="sec-title">Money Saved Calculator</h2>
+  <p class="sec-sub">A rough estimate of the paid tutoring cost you avoid. Change the hourly rate to match prices near you.</p>
+  <div class="grid">
+    <div class="card"><label for="rate" class="sec-sub" style="margin:0;display:block">Typical tutoring cost per hour (₹)</label>
+      <input id="rate" type="number" min="0" value="300" oninput="calcValue()" style="width:100%;padding:10px 16px;border-radius:30px;border:1.5px solid var(--lav);margin-top:8px;background:#fff;color:var(--ink)"></div>
+    <div class="card"><div class="sec-sub" style="margin:0">Your learning hours (booked or done)</div><div class="big" id="hoursOut">0</div></div>
+    <div class="card"><div class="sec-sub" style="margin:0">Estimated money saved</div><div class="big" id="valueOut">₹0</div></div>
+  </div>
+</div></section>
+
+<!-- ================= SOCIETY: KNOWLEDGE HUB ================= -->
+<section id="hub" style="background:rgba(255,255,255,.45)"><div class="wrap" style="max-width:800px">
+  <h2 class="sec-title">Knowledge Hub</h2>
+  <p class="sec-sub">Short guides to help you teach, learn and stay safe.</p>
+  <details class="card"><summary>What is time banking?</summary><p>A time bank lets people trade hours of help instead of money. Everyone's time is valued, whatever their background. SkillSwap uses credits in the same spirit.</p></details>
+  <details class="card"><summary>How to teach a skill in 30 minutes</summary><p>Pick one clear goal. Explain it in about five minutes, show one example, let the learner try, then give kind feedback and a small task to practise later.</p></details>
+  <details class="card"><summary>Why teaching helps you learn</summary><p>Explaining an idea in simple words shows you what you do not understand yet. Many teachers find they learn the most while teaching.</p></details>
+  <details class="card"><summary>Staying safe when you meet</summary><p>Use video calls or meet in public college spaces. Never share passwords or bank details, and report anything uncomfortable to a teacher or the college.</p></details>
+  <details class="card"><summary>Being an inclusive mentor</summary><p>Use simple words, be patient and do not assume what others already know. Everyone starts as a beginner.</p></details>
+</div></section>
+
+<!-- ================= SOCIETY: UN GOALS ================= -->
+<section id="sdg"><div class="wrap">
+  <h2 class="sec-title">Linked to the UN Global Goals</h2>
+  <p class="sec-sub">SkillSwap supports these Sustainable Development Goals.</p>
+  <div class="grid">
+    <div class="card"><span class="tag">SDG 4</span><h3>Quality Education</h3><p class="sec-sub" style="margin-bottom:0">Free peer learning that anyone can join.</p></div>
+    <div class="card"><span class="tag">SDG 8</span><h3>Decent Work and Economic Growth</h3><p class="sec-sub" style="margin-bottom:0">Practical skills that help people find work.</p></div>
+    <div class="card"><span class="tag">SDG 10</span><h3>Reduced Inequalities</h3><p class="sec-sub" style="margin-bottom:0">Time credits, not money, decide who can learn.</p></div>
+    <div class="card"><span class="tag">SDG 17</span><h3>Partnerships for the Goals</h3><p class="sec-sub" style="margin-bottom:0">Students and communities learning together.</p></div>
+  </div>
+</div></section>
+
+<!-- ================= EXTRA: TESTIMONIALS ================= -->
+<section id="stories"><div class="wrap">
+  <h2 class="sec-title">Student Stories</h2>
+  <p class="sec-sub">Sample feedback from fictional students.</p>
+  <div class="grid">
+    <div class="card"><p class="quote">I taught CSS for two hours and used my credits to finally learn guitar.</p><b>Aarav, 1st semester</b></div>
+    <div class="card"><p class="quote">Spoken English practice with a classmate made me confident in viva.</p><b>Sana, 1st semester</b></div>
+    <div class="card"><p class="quote">No money, no problem. Skills are the currency here.</p><b>Kabir, 3rd semester</b></div>
+  </div>
+</div></section>
+
+<!-- ================= EXTRA: FAQ ================= -->
+<section id="faq" style="background:rgba(255,255,255,.45)"><div class="wrap" style="max-width:800px">
+  <h2 class="sec-title">Frequently Asked Questions</h2>
+  <p class="sec-sub">Quick answers about credits, cancellations and your data.</p>
+  <details class="card"><summary>How do credits work?</summary><p>Everyone starts with 10 credits. Booking spends credits. Teaching a completed session earns them.</p></details>
+  <details class="card"><summary>What happens if I cancel?</summary><p>Cancel at least 2 hours before the session for a full refund. Later than that, you get 50% back, rounded down.</p></details>
+  <details class="card"><summary>When does a mentor get paid?</summary><p>Only after the mentor marks the session Completed, and never before the session starts.</p></details>
+  <details class="card"><summary>Can I book more than one session?</summary><p>Yes, up to 3 active bookings at a time, as long as they do not overlap.</p></details>
+  <details class="card"><summary>Is my data saved?</summary><p>Yes. Everything is stored in your browser with LocalStorage, so it stays after a refresh.</p></details>
+</div></section>
+
+<footer>
+  <button class="btn danger small" onclick="resetDemo()">Reset demo data</button>
+  <p style="margin-top:12px">SkillSwap · college assignment project · data is saved in your browser</p>
+</footer>
+
+<div class="overlay" id="modal" onclick="if(event.target===this)closeModal()"><div class="box" id="box"></div></div>
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+/* =====================================================
+   SkillSwap – all logic in plain JavaScript.
+   All data lives in ONE object called S (the "state").
+   save() writes S into LocalStorage; load() reads it back.
+   ===================================================== */
+const KEY = 'skillswap_v1';          // name of our LocalStorage entry
+const START = 10;                    // starting credits for every member
+const HOUR = 3600000;                // one hour in milliseconds
+const CATS = ['Coding','Art','Music','Communication','Language','Productivity','Career'];
+let S;                               // the whole app state (loaded at the bottom of the file)
+let tempSlots = [];                  // slots typed in the Mentor form (not saved yet)
+let pick = null;                     // slot chosen in the booking popup
+
+const $ = id => document.getElementById(id);
+const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = ms => new Date(ms).toLocaleString([], {weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'});
+const uid = p => p + Math.random().toString(36).slice(2, 8);
+const nameOf = id => S.members.find(m => m.id === id).name;
+
+/* ---------- Data: load, save, seed (sample data) ---------- */
+function load() {
+  try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && d.offers) { d.requests = d.requests || []; d.pledges = d.pledges || {}; return d; } } catch (e) {}
+  return seed();
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }   // try/catch: storage may be unavailable
+
+// Builds the original demo data (also used by Reset Demo)
+function seed() {
+  const members = [{id:'m1',name:'Om Shukla'},{id:'m2',name:'Rahul Verma'},{id:'m3',name:'Priya Sharma'}];
+  // title, mentor, category, level, minutes, cost, rating
+  const list = [
+    ['Intro to Python','m2','Coding','Beginner',60,3,4.8], ['Watercolor Basics','m3','Art','Beginner',60,2,4.6],
+    ['Guitar Chords 101','m1','Music','Beginner',30,2,4.7], ['Web Design with CSS','m1','Coding','Intermediate',60,4,4.9],
+    ['Public Speaking','m3','Communication','Intermediate',30,2,4.5], ['Data Structures Help','m2','Coding','Advanced',60,5,4.9],
+    ['Photography Basics','m2','Art','Beginner',30,1,4.4], ['Spoken English Practice','m3','Language','Beginner',30,1,4.6],
+    ['Excel for Students','m1','Productivity','Intermediate',60,3,4.3], ['Classical Singing','m3','Music','Advanced',60,5,4.8],
+    ['Resume & Interview Prep','m2','Career','Intermediate',30,2,4.7], ['Digital Illustration','m1','Art','Advanced',60,4,4.2]];
+  const midnight = new Date(); midnight.setHours(0,0,0,0);
+  const offers = list.map((x, i) => {
+    const slots = [];
+    for (let k = 0; k < 4; k++) {
+      // spread 4 slots over the next 7 days; the last offer only has past slots => "Fully Booked"
+      let start = (i === 11) ? midnight.getTime() - (k+1)*24*HOUR + 10*HOUR
+                             : midnight.getTime() + ((i + k*2) % 7 + 1)*24*HOUR + [10,13,16,18][(i+k) % 4]*HOUR;
+      slots.push({id: uid('s'), start, bookedBy: null});
+    }
+    return {id:'o'+(i+1), title:x[0], mentor:x[1], cat:x[2], level:x[3], dur:x[4], cost:x[5], slots, rSum:x[6]*20, rCount:20};
+  });
+  const st = {members, offers, bookings:[], ledger:[], current:'m1', nextBk:1001, nextTx:1, pledges:{},
+    requests:[{id:'r1',member:'m3',text:'Basic Chess',votes:['m3','m1']},{id:'r2',member:'m1',text:'Video Editing',votes:['m1']}]};
+  S = st;
+  // Sample 1: Om booked Python (started 1 hour ago) -> mentor Rahul can mark it Completed
+  addBooking(offers[0], {id:uid('s'), start:Date.now() - HOUR, bookedBy:null}, 'm1', true);
+  // Sample 2: Rahul booked Watercolor, starting in 1.5 hours -> good for testing the 50% refund
+  addBooking(offers[1], {id:uid('s'), start:Date.now() + 1.5*HOUR, bookedBy:null}, 'm2', true);
+  return st;
+}
+
+/* ---------- Wallet maths: balance is ALWAYS computed from the ledger ---------- */
+function addLedger(member, type, amount, ref) {
+  S.ledger.push({id:'T'+(S.nextTx++), member, type, amount, time:Date.now(), ref});
+}
+const sumFor = (m, f) => S.ledger.filter(t => t.member === m && f(t)).reduce((a, t) => a + t.amount, 0);
+const balance = m => START + sumFor(m, () => true);   // starting credits + all ledger transactions
+
+/* ---------- Marketplace helpers ---------- */
+const rating = o => o.rCount ? (o.rSum / o.rCount).toFixed(1) : 'New';
+const freeSlots = o => o.slots.filter(s => !s.bookedBy && s.start > Date.now());
+
+function showError(msg) { toast(msg, true); return false; }
+function toast(msg, isErr) {
+  const t = document.createElement('div');
+  t.className = 'toast' + (isErr ? ' err' : ''); t.textContent = (isErr ? '⚠ ' : '✓ ') + msg;
+  $('toasts').appendChild(t); setTimeout(() => t.remove(), 4200);
+}
+function showModal(html) { $('box').innerHTML = html; $('modal').classList.add('show'); }
+function closeModal() { $('modal').classList.remove('show'); pick = null; }
+// Generic confirmation popup: runs fn only if the user clicks Yes
+let confirmFn = null;
+function ask(message, fn) {
+  confirmFn = fn;
+  showModal(`<h3>Please confirm</h3><p style="margin-top:10px">${message}</p>
+    <div class="row"><button class="btn ghost" onclick="closeModal()">No, go back</button>
+    <button class="btn" onclick="const f=confirmFn;closeModal();f()">Yes, continue</button></div>`);
+}
+
+/* ---------- Rendering ---------- */
+function render() {
+  const me = S.current;
+  $('memberSel').innerHTML = S.members.map(m => `<option value="${m.id}" ${m.id===me?'selected':''}>👤 ${m.name}</option>`).join('');
+  $('stSkills').textContent = S.offers.length;
+  $('stSessions').textContent = S.bookings.length;
+  $('stMembers').textContent = S.members.length;
+  if (!$('fCat').innerHTML) $('fCat').innerHTML = '<option value="">All categories</option>' + CATS.map(c => `<option>${c}</option>`).join('');
+  if (!$('oCat').innerHTML) $('oCat').innerHTML = CATS.map(c => `<option>${c}</option>`).join('');
+  renderMarket(); renderWallet(); renderSessions(); renderMentor(); renderChips(); renderInsights(); renderExtras(); renderSociety();
+}
+
+// A. Marketplace: search + filters + sorting all work together
+function renderMarket() {
+  const keep = $('fCat').value;                   // remember the chosen category while re-rendering
+  const q = $('q').value.trim().toLowerCase(), cat = keep, lvl = $('fLvl').value, sort = $('sort').value;
+  let list = S.offers.filter(o =>
+    (!q || o.title.toLowerCase().includes(q) || nameOf(o.mentor).toLowerCase().includes(q)) &&
+    (!cat || o.cat === cat) && (!lvl || o.level === lvl));
+  if (sort === 'costA') list.sort((a, b) => a.cost - b.cost);
+  if (sort === 'costD') list.sort((a, b) => b.cost - a.cost);
+  if (sort === 'rate') list.sort((a, b) => (b.rCount ? b.rSum/b.rCount : 0) - (a.rCount ? a.rSum/a.rCount : 0));
+  $('count').textContent = list.length + ' offer' + (list.length === 1 ? '' : 's') + ' available';
+  $('offers').innerHTML = list.length ? list.map(o => {
+    const n = freeSlots(o).length, mine = o.mentor === S.current;
+    let btn = `<button class="btn small" onclick="openBook('${o.id}')">Book session</button>`;
+    if (mine) btn = `<button class="btn small" disabled>Your own offer</button>`;
+    else if (!n) btn = `<button class="btn small" disabled>Fully Booked</button>`;
+    return `<div class="card"><span class="tag">${esc(o.cat)}</span><span class="tag">${o.level}</span>${n ? '' : '<span class="tag full">Fully Booked</span>'}
+      <h3>${esc(o.title)}</h3><div>by <b>${nameOf(o.mentor)}</b></div>
+      <div class="meta"><span>⏱ ${o.dur} min</span><span>⭐ ${rating(o)}</span><span>🎟 ${n} slot${n===1?'':'s'}</span></div>
+      <div style="display:flex;justify-content:space-between;align-items:center"><span class="big" style="font-size:1.4rem">${o.cost} credit${o.cost>1?'s':''}</span>${btn}</div></div>`;
+  }).join('') : '<div class="empty" style="grid-column:1/-1">No offers match your search. Try clearing a filter.</div>';
+}
+
+// B. Wallet
+function renderWallet() {
+  const me = S.current;
+  const earned = sumFor(me, t => t.type === 'Earning');
+  const spent = -sumFor(me, t => t.type === 'Booking');
+  const refunded = sumFor(me, t => t.type === 'Refund');
+  $('walletStats').innerHTML = [['Current balance', balance(me)], ['Total earned', earned], ['Total spent', spent], ['Refunded', refunded]]
+    .map(x => `<div class="card"><div class="sec-sub" style="margin:0">${x[0]}</div><div class="big">${x[1]}</div></div>`).join('');
+  const rows = S.ledger.filter(t => t.member === me).slice().reverse();
+  $('ledger').innerHTML = rows.map(t => `<tr><td>${fmt(t.time)}</td><td>${t.type}</td>
+    <td class="${t.amount>0?'pos':'neg'}">${t.amount>0?'+':''}${t.amount}</td><td>${t.ref}</td></tr>`).join('');
+  $('ledgerEmpty').innerHTML = rows.length ? '' : '<div class="empty">No transactions yet. Book a session to see your first entry.</div>';
+}
+function exportCSV() {
+  const rows = [['Date','Type','Credits','Booking ID']].concat(S.ledger.filter(t => t.member === S.current)
+    .map(t => [new Date(t.time).toLocaleString(), t.type, t.amount, t.ref]));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([rows.map(r => r.join(',')).join('\n')], {type:'text/csv'}));
+  a.download = 'wallet-ledger.csv'; a.click();
+}
+
+// D. My Sessions (learner view)
+function renderSessions() {
+  const mine = S.bookings.filter(b => b.learner === S.current).sort((a, b) => a.start - b.start);
+  $('mySessions').innerHTML = mine.length ? mine.map(b => {
+    let action = '';
+    if (b.status === 'Booked') action = `<button class="btn danger small" onclick="cancelAsk('${b.id}')">Cancel session</button>`;
+    if (b.status === 'Completed') action = b.rated ? `<span>You rated: ${'★'.repeat(b.rated)}</span>`
+      : `<div class="stars">Rate: ${[1,2,3,4,5].map(n => `<button aria-label="${n} stars" onclick="rate('${b.id}',${n})">★</button>`).join('')}</div>`;
+    return `<div class="card"><span class="status ${b.status}">${b.status}</span><h3>${esc(b.title)}</h3>
+      <p><b>${b.id}</b></p><p>Mentor: ${nameOf(b.mentor)}</p><p>${fmt(b.start)}</p>
+      <p style="margin:8px 0">🎟 ${b.cost} credit${b.cost>1?'s':''}</p>${action}</div>`;
+  }).join('') : '<div class="empty" style="grid-column:1/-1">You have no sessions yet. Visit the Marketplace to book your first one.</div>';
+}
+
+// E. Mentor Desk
+function renderMentor() {
+  const me = S.current;
+  const offers = S.offers.filter(o => o.mentor === me);
+  $('myOffers').innerHTML = offers.length ? offers.map(o => `<div class="card"><span class="tag">${esc(o.cat)}</span><span class="tag">${o.level}</span>
+    <h3>${esc(o.title)}</h3><div class="meta"><span>${o.dur} min</span><span>${o.cost} cr</span><span>⭐ ${rating(o)}</span><span>${freeSlots(o).length} free</span></div></div>`).join('')
+    : '<div class="empty" style="grid-column:1/-1">You have not created any offers yet.</div>';
+  const bks = S.bookings.filter(b => b.mentor === me).sort((a, b) => a.start - b.start);   // sorted by start time
+  $('mentorBk').innerHTML = bks.map(b => `<tr><td>${fmt(b.start)}</td><td>${b.id}</td><td>${esc(b.title)}</td><td>${nameOf(b.learner)}</td><td>${b.cost}</td>
+    <td><span class="status ${b.status}">${b.status}</span></td>
+    <td>${b.status === 'Booked' ? `<button class="btn small" onclick="completeAsk('${b.id}')">Mark completed</button>` : '–'}</td></tr>`).join('');
+  $('mentorEmpty').innerHTML = bks.length ? '' : '<div class="empty">No one has booked your offers yet.</div>';
+}
+
+/* ---------- Smart Insights ---------- */
+function inTime(ms) {                      // turns a time into a countdown like "2h 10m"
+  const m = Math.max(0, Math.round((ms - Date.now()) / 60000));
+  return m < 60 ? m + ' min' : m < 1440 ? Math.floor(m/60) + 'h ' + m % 60 + 'm' : Math.floor(m/1440) + 'd ' + Math.floor(m % 1440 / 60) + 'h';
+}
+const mini = (left, right) => `<div class="mini"><span>${left}</span><span>${right}</span></div>`;
+
+function renderInsights() {
+  const me = S.current, now = Date.now(), bal = balance(me);
+  // 1) Action centre: tells the member what to do next
+  const todo = [];
+  S.bookings.filter(b => b.mentor === me && b.status === 'Booked' && b.start <= now)
+    .forEach(b => todo.push(mini(`✅ Complete ${b.id} (${nameOf(b.learner)}) to earn ${b.cost} cr`, '<a href="#mentor">Open</a>')));
+  S.bookings.filter(b => b.learner === me && b.status === 'Completed' && !b.rated)
+    .forEach(b => todo.push(mini(`⭐ Rate your ${esc(b.title)} session`, '<a href="#sessions">Rate</a>')));
+  if (bal <= 2) todo.push(mini(`🪙 Only ${bal} credit(s) left. Teach a skill to earn more.`, '<a href="#mentor">Teach</a>'));
+  $('actions').innerHTML = todo.join('') || '<p class="sec-sub">All caught up. Find your next skill in the marketplace.</p>';
+
+  // 2) Upcoming sessions (as learner or mentor) with countdown
+  const up = S.bookings.filter(b => (b.learner === me || b.mentor === me) && b.status === 'Booked' && b.start > now)
+    .sort((a, b) => a.start - b.start).slice(0, 5);
+  $('upcoming').innerHTML = up.map(b => mini(`${b.learner === me ? '📖 Learn' : '🎓 Teach'}: ${esc(b.title)}<br><small>${fmt(b.start)}</small>`, 'in ' + inTime(b.start))).join('')
+    || '<p class="sec-sub">No upcoming sessions yet.</p>';
+
+  // 3) Recommendations: same categories you booked before + affordable + well rated
+  const myIds = S.bookings.filter(b => b.learner === me).map(b => b.offerId);
+  const liked = S.offers.filter(o => myIds.includes(o.id)).map(o => o.cat);
+  const rec = S.offers.filter(o => o.mentor !== me && freeSlots(o).length)
+    .map(o => ({o, s:(liked.includes(o.cat) ? 2 : 0) + (o.cost <= bal ? 1 : 0) + (o.rCount ? o.rSum / o.rCount / 5 : 0)}))
+    .sort((a, b) => b.s - a.s).slice(0, 3);
+  $('recs').innerHTML = rec.map(r => mini(`${esc(r.o.title)}<br><small>${liked.includes(r.o.cat) ? 'Matches your interests' : r.o.cost <= bal ? 'Top rated and affordable' : 'Needs ' + (r.o.cost - bal) + ' more credits'}</small>`,
+    `<button class="btn small" onclick="openBook('${r.o.id}')">Book</button>`)).join('');
+
+  // 4) Top mentors leaderboard: by average rating, then credits earned
+  const board = S.members.map(m => {
+    const os = S.offers.filter(o => o.mentor === m.id), rc = os.reduce((a, o) => a + o.rCount, 0);
+    return {m, avg: rc ? os.reduce((a, o) => a + o.rSum, 0) / rc : 0, earned: sumFor(m.id, t => t.type === 'Earning')};
+  }).sort((a, b) => b.avg - a.avg || b.earned - a.earned);
+  $('board').innerHTML = board.map((x, i) => mini(`${['🥇','🥈','🥉'][i] || '🏅'} ${x.m.name}`, `⭐ ${x.avg.toFixed(1)} · ${x.earned} earned`)).join('');
+
+  // 5) Skill requests: shows what learners want, so mentors can fill the gap
+  $('reqList').innerHTML = S.requests.slice().sort((a, b) => b.votes.length - a.votes.length).map(r =>
+    mini(`${esc(r.text)}<br><small>${r.votes.length} want this</small>`,
+      `<button class="btn ghost small" onclick="voteReq('${r.id}')">${r.votes.includes(me) ? '✓ Voted' : '+1'}</button> <button class="btn small" onclick="offerReq('${r.id}')">Teach</button>`)).join('')
+    || '<p class="sec-sub">No requests yet. Ask for a skill above.</p>';
+}
+function addRequest(e) {
+  e.preventDefault();
+  const t = $('reqIn').value.trim(), low = t.toLowerCase();
+  if (t.length < 3) return showError('Describe the skill in at least 3 characters.');
+  if (S.requests.some(r => r.text.toLowerCase() === low) || S.offers.some(o => o.title.toLowerCase() === low))
+    return showError('That skill is already requested or offered. Vote for it instead.');
+  S.requests.push({id: uid('r'), member: S.current, text: t, votes: [S.current]});
+  $('reqIn').value = ''; save(); render(); toast('Request added. Mentors can now see the demand.');
+}
+function voteReq(id) {                       // click again to remove your vote
+  const r = S.requests.find(x => x.id === id), i = r.votes.indexOf(S.current);
+  if (i < 0) r.votes.push(S.current); else r.votes.splice(i, 1);
+  save(); render();
+}
+function offerReq(id) {                      // pre-fills the Mentor Desk form with the requested skill
+  $('oTitle').value = S.requests.find(x => x.id === id).text;
+  $('mentor').scrollIntoView({behavior:'smooth'}); toast('Title filled in. Add slots and publish your offer.');
+}
+function toggleDark() {
+  const on = document.body.classList.toggle('dark');
+  try { localStorage.setItem('skillswap_dark', on ? '1' : '0'); } catch (e) {}   // remember the choice
+}
+
+/* ---------- Extra content: categories, impact, shortcuts ---------- */
+const ICON = {Coding:'💻', Art:'🎨', Music:'🎵', Communication:'🎤', Language:'🗣️', Productivity:'📊', Career:'💼'};
+function renderExtras() {
+  // category tiles show how many offers each category has
+  $('catTiles').innerHTML = CATS.map(c => `<div class="card tile" role="button" tabindex="0" onclick="pickCat('${c}')" onkeydown="if(event.key==='Enter')pickCat('${c}')">
+    <div style="font-size:2rem">${ICON[c]}</div><h3>${c}</h3><p class="sec-sub" style="margin:0">${S.offers.filter(o => o.cat === c).length} offers</p></div>`).join('');
+  // community impact is calculated live from the saved data
+  const done = S.bookings.filter(b => b.status === 'Completed');
+  const rs = S.offers.reduce((a, o) => a + o.rSum, 0), rc = S.offers.reduce((a, o) => a + o.rCount, 0);
+  const vals = [[S.ledger.filter(t => t.type === 'Earning').reduce((a, t) => a + t.amount, 0), 'Credits exchanged'],
+    [done.length, 'Sessions completed'], [done.reduce((a, b) => a + (b.end - b.start) / 60000, 0), 'Minutes taught'], [rc ? (rs / rc).toFixed(1) : '–', 'Average rating']];
+  $('impact').innerHTML = vals.map(v => `<div class="card"><div class="big">${v[0]}</div>${v[1]}</div>`).join('');
+}
+function pickCat(c) { $('fCat').value = c; $('q').value = ''; renderMarket(); $('market').scrollIntoView({behavior:'smooth'}); }
+function searchFor(t) { $('q').value = t; $('fCat').value = ''; $('fLvl').value = ''; renderMarket(); $('market').scrollIntoView({behavior:'smooth'}); }
+
+/* ---------- Society: missions and money-saved calculator ---------- */
+const MISSIONS = [
+  {id:'k1', icon:'👵', title:'Digital Basics for Seniors', text:'Teach UPI, video calls and online safety to older neighbours.'},
+  {id:'k2', icon:'📚', title:'Free Exam Help for Juniors', text:'Share notes and doubt-solving time with first-year students.'},
+  {id:'k3', icon:'💼', title:'Resume Clinic', text:'Help job seekers write a clear resume and practise interviews.'},
+  {id:'k4', icon:'🗣️', title:'Language Buddy', text:'Practise spoken English with someone new to your city.'}];
+function renderSociety() {
+  $('missions').innerHTML = MISSIONS.map(m => {
+    const p = S.pledges[m.id] || [], on = p.includes(S.current);
+    return `<div class="card"><div style="font-size:2rem">${m.icon}</div><h3>${m.title}</h3><p class="sec-sub" style="margin-bottom:12px">${m.text}</p>
+      <div class="meta" style="margin:0 0 10px"><span>🤝 ${p.length} pledged</span></div>
+      <button class="btn ${on ? 'ghost' : ''} small" onclick="pledge('${m.id}')">${on ? '✓ Pledged (tap to undo)' : 'Pledge to help'}</button></div>`;
+  }).join('');
+  calcValue();
+}
+function pledge(id) {                          // tap again to remove your pledge
+  const p = S.pledges[id] = S.pledges[id] || [], i = p.indexOf(S.current);
+  if (i < 0) p.push(S.current); else p.splice(i, 1);
+  save(); render(); toast(i < 0 ? 'Thank you for pledging to help!' : 'Pledge removed.');
+}
+function calcValue() {                          // hours you learn x tutoring rate = rough money saved
+  const rate = Math.max(0, Number($('rate').value) || 0);
+  const hrs = S.bookings.filter(b => b.learner === S.current && b.status !== 'Cancelled').reduce((a, b) => a + (b.end - b.start) / 3600000, 0);
+  $('hoursOut').textContent = hrs.toFixed(1);
+  $('valueOut').textContent = '₹' + Math.round(hrs * rate).toLocaleString('en-IN');
+}
+
+/* ---------- Member switching & hero search ---------- */
+function switchMember(id) { S.current = id; save(); render(); toast('Switched to ' + nameOf(id)); }
+function heroSearch(e) {
+  e.preventDefault(); $('q').value = $('heroQ').value; renderMarket();
+  $('market').scrollIntoView({behavior:'smooth'});
+}
+
+/* ---------- C. Booking ---------- */
+// Opens the popup showing all slots of an offer
+function openBook(offerId) {
+  const o = S.offers.find(x => x.id === offerId); pick = null;
+  const slots = o.slots.slice().sort((a, b) => a.start - b.start).map(s => {
+    const off = s.bookedBy || s.start <= Date.now();      // taken or in the past
+    return `<button class="slot ${off ? 'off' : ''}" id="${s.id}" onclick="selectSlot('${s.id}')">${fmt(s.start)}${s.bookedBy ? '<br>Taken' : ''}</button>`;
+  }).join('');
+  showModal(`<h3>${esc(o.title)}</h3><p>with ${nameOf(o.mentor)} · ${o.dur} min · <b>${o.cost} credits</b></p>
+    <p style="margin-top:8px;color:var(--muted)">Your balance: ${balance(S.current)} credits. Choose a slot (crossed-out slots are past or already taken):</p><div class="slots">${slots}</div>
+    <div class="row"><button class="btn ghost" onclick="closeModal()">Close</button>
+    <button class="btn" onclick="confirmBooking('${o.id}')">Confirm booking</button></div>`);
+}
+function selectSlot(id) {
+  pick = id; document.querySelectorAll('.slot').forEach(b => b.classList.toggle('sel', b.id === id));
+}
+function confirmBooking(offerId) {
+  const o = S.offers.find(x => x.id === offerId);
+  if (!pick) return showError('Please choose a time slot first.');
+  const s = o.slots.find(x => x.id === pick);
+  const b = addBooking(o, s, S.current);
+  if (b) { closeModal(); toast(`Booking confirmed! Your ID is ${b.id}. ${o.cost} credit(s) deducted.`); }
+}
+
+// Checks all 6 rules, then creates the booking. skipChecks is only used for the seed data.
+function addBooking(o, s, learner, skipChecks) {
+  const end = s.start + o.dur * 60000;
+  const active = S.bookings.filter(b => b.learner === learner && b.status === 'Booked');
+  if (!skipChecks) {
+    if (o.mentor === learner) return showError('You cannot book your own skill offer.');
+    if (s.start <= Date.now()) return showError('That time slot is in the past. Please choose a future slot.');
+    if (s.bookedBy) return showError('That slot is already taken by another learner.');
+    if (active.length >= 3) return showError('You already have 3 active bookings. Complete or cancel one first.');
+    if (active.some(b => s.start < b.end && b.start < end)) return showError('This session overlaps with one of your existing bookings.');
+    if (balance(learner) < o.cost) return showError(`Not enough credits. You need ${o.cost} but have ${balance(learner)}.`);
+  }
+  const b = {id:'BK-' + (S.nextBk++), offerId:o.id, slotId:s.id, learner, mentor:o.mentor, title:o.title,
+             start:s.start, end, cost:o.cost, status:'Booked', rated:0};
+  if (!o.slots.includes(s)) o.slots.push(s);       // seed slots that are not in the offer yet
+  s.bookedBy = b.id;                               // slot is now occupied
+  S.bookings.push(b);
+  addLedger(learner, 'Booking', -o.cost, b.id);    // deduct credits immediately
+  if (!skipChecks) { save(); render(); }
+  return b;
+}
+
+/* ---------- D. Cancel, rate ---------- */
+function cancelAsk(id) {
+  const b = S.bookings.find(x => x.id === id);
+  const full = b.start - Date.now() >= 2 * HOUR;
+  const refund = full ? b.cost : Math.floor(b.cost * 0.5);
+  ask(`Cancel ${b.id}? You will get <b>${refund}</b> credit(s) back (${full ? 'full refund' : '50% refund, rounded down'}).`, () => cancelBooking(id));
+}
+function cancelBooking(id) {
+  const b = S.bookings.find(x => x.id === id);
+  if (b.status !== 'Booked') return showError('Only Booked sessions can be cancelled.');
+  if (b.start <= Date.now()) return showError('This session has already started and can no longer be cancelled.');
+  const refund = (b.start - Date.now() >= 2 * HOUR) ? b.cost : Math.floor(b.cost * 0.5);
+  b.status = 'Cancelled';
+  S.offers.find(o => o.id === b.offerId).slots.find(s => s.id === b.slotId).bookedBy = null;   // release the slot
+  if (refund > 0) addLedger(b.learner, 'Refund', refund, b.id);
+  save(); render(); toast(`Session cancelled. ${refund} credit(s) refunded.`);
+}
+function rate(id, n) {
+  const b = S.bookings.find(x => x.id === id);
+  if (b.status !== 'Completed') return showError('You can only rate completed sessions.');
+  if (b.rated) return showError('You have already rated this session.');
+  const o = S.offers.find(x => x.id === b.offerId);
+  b.rated = n; o.rSum += n; o.rCount++;            // update the offer's average rating
+  save(); render(); toast(`Thanks! You rated ${n} star(s).`);
+}
+
+/* ---------- E. Mentor Desk ---------- */
+function completeAsk(id) { ask('Mark this session as Completed? You will receive its credits.', () => completeSession(id)); }
+function completeSession(id) {
+  const b = S.bookings.find(x => x.id === id);
+  if (b.status === 'Cancelled') return showError('Cancelled sessions cannot be completed.');
+  if (b.status !== 'Booked') return showError('Only Booked sessions can be marked Completed.');
+  if (Date.now() < b.start) return showError('This session has not started yet, so it cannot be completed.');
+  b.status = 'Completed';
+  addLedger(b.mentor, 'Earning', b.cost, b.id);    // credits go to the mentor only now
+  save(); render(); toast(`Session completed. You earned ${b.cost} credit(s).`);
+}
+function addTempSlot() {
+  const v = $('oSlot').value;
+  if (!v) return showError('Pick a date and time first.');
+  const t = new Date(v).getTime();
+  if (t <= Date.now()) return showError('A slot must be in the future.');
+  if (tempSlots.includes(t)) return showError('You already added that slot.');
+  tempSlots.push(t); $('oSlot').value = ''; renderChips();
+}
+function removeTempSlot(t) { tempSlots = tempSlots.filter(x => x !== t); renderChips(); }
+function renderChips() {
+  $('chips').innerHTML = tempSlots.map(t => `<span class="chip">${fmt(t)} <button type="button" aria-label="Remove slot" onclick="removeTempSlot(${t})">✕</button></span>`).join('');
+}
+function createOffer(e) {
+  e.preventDefault();
+  const title = $('oTitle').value.trim(), cost = Number($('oCost').value);
+  if (title.length < 3) return showError('Skill title must be at least 3 characters.');
+  if (!Number.isInteger(cost) || cost < 1 || cost > 5) return showError('Credit cost must be a whole number from 1 to 5.');
+  if (!tempSlots.length) return showError('Add at least one time slot before publishing.');
+  S.offers.push({id:uid('o'), title, mentor:S.current, cat:$('oCat').value, level:$('oLvl').value, dur:Number($('oDur').value), cost,
+    slots:tempSlots.map(t => ({id:uid('s'), start:t, bookedBy:null})), rSum:0, rCount:0});
+  tempSlots = []; $('offerForm').reset(); save(); render(); toast('Offer published in the Marketplace!');
+}
+
+/* ---------- Reset ---------- */
+function resetDemo() {
+  ask('Reset all data back to the original sample data? This cannot be undone.', () => {
+    try { localStorage.removeItem(KEY); } catch (e) {} S = seed(); save(); render(); toast('Demo data restored.');
+  });
+}
+
+/* ---------- 3D tilt: cards rotate towards the mouse ---------- */
+// One listener on the whole page works even for cards created later (event delegation)
+document.addEventListener('mousemove', e => {
+  const c = e.target.closest ? e.target.closest('.card, .stat') : null;
+  if (c) {
+    const r = c.getBoundingClientRect();                                        // card position and size
+    c.style.setProperty('--ry', ((e.clientX - r.left) / r.width - 0.5) * 14 + 'deg');
+    c.style.setProperty('--rx', (0.5 - (e.clientY - r.top) / r.height) * 14 + 'deg');
+  }
+  // hero orbs slide a little with the mouse (parallax depth)
+  const x = e.clientX / window.innerWidth - 0.5, y = e.clientY / window.innerHeight - 0.5;
+  document.querySelectorAll('.orb').forEach(o => { o.style.translate = (x * o.dataset.depth) + 'px ' + (y * o.dataset.depth) + 'px'; });
+});
+// When the mouse leaves a card, flatten it again
+document.addEventListener('mouseout', e => {
+  const c = e.target.closest ? e.target.closest('.card, .stat') : null;
+  if (c && !c.contains(e.relatedTarget)) { c.style.setProperty('--rx', '0deg'); c.style.setProperty('--ry', '0deg'); }
+});
+
+// Start the app
+S = load(); save(); render();
+try { if (localStorage.getItem('skillswap_dark') === '1') document.body.classList.add('dark'); } catch (e) {}   // restore dark mode
+</script>
+</body>
+</html>
